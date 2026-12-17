@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mandü · Prototipos de producto</title>
+<style>
+  @font-face {
+    font-family: "Inter";
+    src: url("manduhub-inicio-desktop/assets/Inter-Variable.ttf") format("truetype");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root {
+    --verde: #004949;
+    --verde-700: #1D7167;
+    --crema: #F4F2ED;
+    --lima: #BEDE7A;
+    --negro: #101614;
+    --shadow-card: 0 12px 32px -8px rgba(0, 73, 73, .18);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--crema);
+    color: var(--verde);
+    font-family: "Inter", -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 24px 56px; }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--verde);
+    color: #fff;
+    border-radius: 30px;
+    padding: 40px 44px 44px;
+  }
+  .hero .logo { height: 30px; width: auto; display: block; }
+  .hero .deco {
+    position: absolute;
+    right: 28px;
+    bottom: -64px;
+    height: 250px;
+    width: auto;
+    opacity: .1;
+    pointer-events: none;
+  }
+  .pill {
+    display: inline-block;
+    margin-top: 44px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: var(--lima);
+    color: var(--verde);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  h1 {
+    margin: 16px 0 10px;
+    font-size: clamp(34px, 5.4vw, 56px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    max-width: 14ch;
+  }
+  .hero p { margin: 0; max-width: 46ch; color: rgba(255, 255, 255, .78); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 30px;
+    padding: 28px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .07);
+    display: flex;
+    flex-direction: column;
+  }
+  .card-head { display: flex; align-items: center; gap: 14px; }
+  .circ {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--lima);
+    display: grid;
+    place-items: center;
+  }
+  .circ svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: var(--verde);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
+  .card > p { margin: 14px 0 20px; color: #3d5c5c; font-size: 15px; }
+
+  .links { list-style: none; margin: auto 0 0; padding: 0; display: grid; gap: 10px; }
+  .links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 20px;
+    border-radius: 20px;
+    background: var(--crema);
+    color: var(--verde);
+    text-decoration: none;
+    transition: transform .15s ease, background-color .15s ease, color .15s ease;
+  }
+  .links a:hover { background: var(--verde); color: #fff; transform: translateY(-1px); }
+  .links a:active { transform: scale(.98); }
+  .links a:focus-visible { outline: 3px solid var(--verde-700); outline-offset: 2px; }
+  .links strong { display: block; font-size: 15px; font-weight: 700; }
+  .links small { display: block; font-size: 13px; opacity: .75; }
+  .links .arrow { flex: none; font-size: 18px; font-weight: 700; }
+
+  footer { margin-top: 28px; font-size: 13px; color: #3d5c5c; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 16px 16px 40px; }
+    .hero { padding: 28px 24px 32px; }
+    .grid { grid-template-columns: 1fr; gap: 16px; }
+    .card { padding: 22px; }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <img class="logo" src="manduhub-inicio-desktop/assets/mandu-logo-blanco.svg" alt="Mandü by Visma">
+      <span class="pill">Propuestas UX</span>
+      <h1>Prototipos de producto</h1>
+      <p>Propuestas de identidad para las versiones desktop de Mandü Hub y Mandü People &amp; Payroll.</p>
+      <img class="deco" src="manduhub-inicio-desktop/assets/mandu-isologo-blanco.svg" alt="" aria-hidden="true">
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <div class="card-head">
+          <span class="circ" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>
+          </span>
+          <h2>Mandü Hub</h2>
+        </div>
+        <p>Inicio de la app para colaboradores. Es un producto brandeable: cada cliente puede usar sus colores y su logo.</p>
+        <ul class="links">
+          <li><a href="manduhub-inicio-desktop/index.html">
+            <span><strong>Inicio, versión Mandü</strong><small>Verde por defecto</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a></li>
+          <li><a href="manduhub-inicio-desktop/la-caja.html">
+            <span><strong>Inicio, versión con branding</strong><small>Ejemplo con colores de un cliente</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a></li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="circ" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><path d="M15.5 5.2a3.2 3.2 0 0 1 0 5.6"/><path d="M17.8 14.6c1.8.7 2.9 2.4 3.2 4.9"/></svg>
+          </span>
+          <h2>Mandü People &amp; Payroll</h2>
+        </div>
+        <p>App para administradores de RR. HH. No lleva branding: siempre verde Mandü, con navbar recta y menú lateral.</p>
+        <ul class="links">
+          <li><a href="mandu-people-payroll-desktop/index.html">
+            <span><strong>Inicio de People</strong><small>Gestión de personas</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a></li>
+          <li><a href="mandu-people-payroll-desktop/colaboradores.html">
+            <span><strong>Colaboradores</strong><small>Vista interna de Payroll</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a></li>
+        </ul>
+      </article>
+    </section>
+
+    <footer>Prototipos de exploración con datos ficticios. Pensados para pantallas de escritorio.</footer>
+  </main>
+</body>
+</html>

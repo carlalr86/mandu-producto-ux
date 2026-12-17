@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mandü Hub · Inicio · prototipo desktop</title>
+<style>
+  @font-face { font-family: 'Inter'; src: url('assets/Inter-Variable.ttf'); font-weight: 100 900; }
+
+  /* ---------- Marca ----------
+     El producto es brandeable: cada cliente define su color primario y secundario.
+     Este bloque es el tema por defecto (Mandü, la misma paleta que la app Tu Recibo 1.07).
+     Un tema de cliente solo pisa estas variables: ver html[data-tema="la-caja"] más abajo. */
+  :root {
+    /* Primario */
+    --primary-900: #004949;          /* menú lateral, títulos, enlaces */
+    --primary-800: #005C5D;          /* botones, chips elegidos */
+    --primary-700: #1D7167;          /* header */
+    --primary-ink: #003B40;          /* titulares de tarjetas */
+    --primary-100: #E3F5EE;          /* fondo suave: opción elegida, acción hecha */
+    --primary-50: #EEF8F3;           /* bloque de sugerencias */
+    --primary-soft-hover: #F1F6F5;
+    --primary-dot: #C5D9D8;
+    --btn-disabled-bg: #DDEFE8;
+    --btn-disabled-fg: #6F8F8A;
+    --on-primary: #E6F0EF;           /* texto e íconos sobre el primario */
+    --on-primary-muted: #D7E8E5;
+    --focus: #5ECCA8;
+    --shadow-rgb: 0,40,40;
+    /* Secundario */
+    --secondary: #BEDE7A;            /* accesos rápidos, botón de Mandi, avatar propio */
+    --secondary-strong: #C7E670;
+    --on-secondary: #004949;         /* texto sobre el secundario */
+    --secondary-50: #F2F8E4;         /* bloque de reconocimiento */
+    --accent-on-primary: #BEDE7A;    /* acento legible sobre el primario: ítem activo del menú */
+    --accent-on-primary-soft: rgba(190,222,122,.18);
+    /* Paleta de apoyo: etiquetas, fechas y avatares sin foto */
+    --eyebrow-1: #EBD6EA;
+    --eyebrow-2: #D3E9FD;
+    --eyebrow-3: #CDEFE3;
+    --date-bg: #AAD7FC;
+    --date-fg: #155F6B;
+    --tone-1: #5ECCA8;
+    --tone-2: #AAD7FC;
+    --tone-3: #CC9FCA;
+    --tone-4: #F79259;
+    --tone-5: #E5E571;
+    /* Neutros y estados: no cambian con la marca */
+    --crema-app: #FAF9F6;
+    --crema: #F4F2ED;
+    --amarillo-pill: #FBEAA6;
+    --status-ok: #5ECCA8;
+    --status-progress: #F79259;
+    --negro: #101614;
+    --gris: #6B7473;
+    --borde: #E6E8E7;
+    --rail: 88px;
+    --sombra-card: 0 4px 16px rgba(var(--shadow-rgb),.06);
+  }
+
+  /* ---------- Tema de cliente: La Caja Seguros (azul y rojo) ---------- */
+  html[data-tema="la-caja"] {
+    --primary-900: #143B5C;
+    --primary-800: #194A70;
+    --primary-700: #1D537C;          /* el azul configurado por el cliente */
+    --primary-ink: #12324F;
+    --primary-100: #E1EBF4;
+    --primary-50: #EEF3F8;
+    --primary-soft-hover: #F1F5F9;
+    --primary-dot: #C3D2E0;
+    --btn-disabled-bg: #DCE6EF;
+    --btn-disabled-fg: #7890A6;
+    --on-primary: #E7EEF5;
+    --on-primary-muted: #D3DFEB;
+    --focus: #7FA8D8;
+    --shadow-rgb: 10,35,65;
+    --secondary: #D7313B;            /* el rojo configurado por el cliente */
+    --secondary-strong: #D7313B;
+    --on-secondary: #FFFFFF;
+    --secondary-50: #FCECED;
+    --accent-on-primary: #FFFFFF;
+    --accent-on-primary-soft: rgba(255,255,255,.16);
+    --eyebrow-1: #E1EBF4;
+    --eyebrow-2: #E1EBF4;
+    --eyebrow-3: #E1EBF4;
+    --date-bg: #D5E3F1;
+    --date-fg: #1D537C;
+    --tone-1: #BFD4EA;
+    --tone-2: #D9E1EA;
+    --tone-3: #F6C9CC;
+    --tone-4: #F2A3A8;
+    --tone-5: #E4E7EC;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--crema-app); }
+  body { font-family: 'Inter', sans-serif; color: var(--negro); -webkit-font-smoothing: antialiased; font-size: 14px; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  .ic { display: block; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ic.fill { fill: currentColor; stroke: none; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* ---------- Estructura ---------- */
+  .app { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns .25s ease; }
+  .app.open { --rail: 236px; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 36px; }
+
+  /* ---------- Navegación lateral: la barra inferior de la app, en vertical ---------- */
+  .rail {
+    position: sticky; top: 0; height: 100vh; background: var(--primary-900); z-index: 10;
+    display: flex; flex-direction: column; padding: 20px 0 14px; overflow: hidden;
+  }
+  .rail-brand { height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px; }
+  .rail-brand .iso { height: 32px; display: block; }
+  .rail-brand .full { display: none; height: 21px; }
+  .app.open .rail-brand { justify-content: flex-start; padding-left: 28px; }
+  .app.open .rail-brand .iso { display: none; }
+  .app.open .rail-brand .full { display: block; }
+  .rail nav { display: flex; flex-direction: column; gap: 4px; padding: 0 10px; flex: 1; }
+  .nav-item {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 10px 4px 9px; border-radius: 13px; font-size: 11px; font-weight: 500; color: var(--on-primary);
+    white-space: nowrap; transition: background .15s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.07); }
+  .nav-item.on { color: var(--accent-on-primary); background: rgba(255,255,255,.08); font-weight: 600; }
+  .nav-item.on::before {
+    content: ''; position: absolute; left: -10px; top: 50%; transform: translateY(-50%);
+    width: 4px; height: 30px; border-radius: 0 3px 3px 0; background: var(--secondary);
+  }
+  .app.open .nav-item { flex-direction: row; gap: 14px; padding: 12px 16px; font-size: 14px; }
+  .rail-toggle {
+    margin: 0 10px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; gap: 10px;
+    color: var(--on-primary); font-size: 13px; font-weight: 500; transition: background .15s;
+  }
+  .rail-toggle:hover { background: rgba(255,255,255,.07); }
+  .rail-toggle span { display: none; }
+  .rail-toggle .ic { transition: transform .25s; }
+  .app.open .rail-toggle { justify-content: flex-start; padding: 0 16px; }
+  .app.open .rail-toggle span { display: inline; }
+  .app.open .rail-toggle .ic { transform: rotate(180deg); }
+
+  /* ---------- Header verde con borde inferior curvo (el de la app) ---------- */
+  .hdr { position: relative; background: var(--primary-700); color: #fff; overflow: hidden; padding-bottom: 152px; }
+  .hdr::after {
+    content: ''; position: absolute; left: -8%; right: -8%; bottom: -90px; height: 150px;
+    background: var(--crema-app); border-radius: 50%; z-index: 1;
+  }
+
+  .topbar { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; height: 78px; }
+  .search {
+    flex: 1; max-width: 400px; height: 44px; border-radius: 22px; background: rgba(255,255,255,.12);
+    display: flex; align-items: center; gap: 10px; padding: 0 16px; color: var(--on-primary); transition: background .15s;
+  }
+  .search:focus-within { background: rgba(255,255,255,.2); }
+  .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #fff; font: inherit; }
+  .search input::placeholder { color: var(--on-primary-muted); }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .mandi {
+    height: 44px; padding: 0 18px 0 15px; border-radius: 22px; background: var(--secondary); color: var(--on-secondary);
+    font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; transition: filter .15s;
+  }
+  .mandi:hover { filter: brightness(.96); }
+  .icon-btn {
+    position: relative; width: 44px; height: 44px; border-radius: 11px; background: rgba(255,255,255,.08);
+    display: grid; place-items: center; color: #fff; transition: background .15s;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,.16); }
+  .icon-btn .count {
+    position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+    background: #DE5C5C; border: 2px solid var(--primary-700); font-size: 11px; font-weight: 700; display: grid; place-items: center;
+  }
+  .user {
+    display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 6px; border-radius: 22px;
+    background: rgba(255,255,255,.08); font-weight: 600; transition: background .15s;
+  }
+  .user:hover { background: rgba(255,255,255,.16); }
+  /* Logo de la empresa cliente: el producto es brandeable */
+  .tenant { height: 44px; padding: 0 12px; border-radius: 11px; background: #fff; display: grid; place-items: center; }
+  .tenant img { height: 27px; display: block; }
+  .tenant.square { padding: 0 4px; }
+  .tenant.square img { height: 36px; border-radius: 7px; }
+  .tenant b { font-size: 13px; font-weight: 800; letter-spacing: .3px; color: var(--primary-700); padding: 0 6px; white-space: nowrap; }
+
+  .greet { position: relative; z-index: 2; display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+  .greet h1 { font-size: 34px; font-weight: 800; letter-spacing: -.6px; line-height: 1.1; }
+  .greet p { font-size: 15px; color: var(--on-primary-muted); margin-top: 7px; }
+  .greet p b { color: #fff; font-weight: 600; }
+
+  /* Avatares: iniciales sobre los colores de la paleta */
+  .av {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
+    background: var(--secondary); color: var(--on-secondary); font-size: 15px; font-weight: 700; letter-spacing: -.2px;
+  }
+  .av.lg { width: 58px; height: 58px; font-size: 21px; background: var(--secondary-strong); }
+  .av.sm { width: 32px; height: 32px; font-size: 12.5px; background: var(--secondary-strong); }
+  .av[class*=" c-"] { color: var(--primary-900); }
+  .av.c-menta { background: var(--tone-1); } .av.c-celeste { background: var(--tone-2); } .av.c-lila { background: var(--tone-3); }
+  .av.c-naranja { background: var(--tone-4); } .av.c-amarillo { background: var(--tone-5); } .av.c-verde { background: var(--primary-900); color: var(--accent-on-primary); }
+
+  /* ---------- Contenido montado sobre el header ---------- */
+  .content { position: relative; z-index: 3; margin-top: -122px; padding-bottom: 64px; }
+
+  /* Para hoy: los banners de la app. En fila de 3 si hay ancho; si no, carrusel (2 o 1 por vista) */
+  .today-wrap { container-type: inline-size; }
+  .today { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .today-nav { display: none; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; position: relative; }
+  .car-dots { display: flex; align-items: center; gap: 6px; height: 28px; }
+  .car-dots button { width: 6px; height: 6px; border-radius: 3px; background: var(--primary-dot); padding: 0; transition: width .25s, background .25s; }
+  .car-dots button.on { width: 24px; background: var(--primary-800); }
+  .car-arrow {
+    width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 1px solid var(--borde); color: var(--primary-900);
+    display: grid; place-items: center; transition: background .15s, opacity .15s;
+  }
+  .car-arrow:hover { background: var(--crema); }
+  .car-arrow[disabled] { opacity: .35; cursor: default; }
+  .car-arrow.prev .ic { transform: rotate(180deg); }
+  @container (max-width: 1180px) { .banner .photo { width: 92px; height: 92px; } }
+  @container (max-width: 1040px) {
+    .today {
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab;
+      padding: 6px 4px 26px; margin: -6px -4px -26px; scroll-padding: 0 4px;
+    }
+    .today::-webkit-scrollbar { display: none; }
+    .today.dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+    .today .banner { flex: 0 0 calc((100% - 18px) / 2); scroll-snap-align: start; }
+    .today .banner .photo { width: 116px; height: 116px; -webkit-user-drag: none; }
+    .today-nav { display: flex; }
+  }
+  @container (max-width: 660px) { .today .banner { flex-basis: 100%; } }
+  .banner {
+    background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(var(--shadow-rgb),.10); min-height: 160px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 18px 18px 22px;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .banner:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(var(--shadow-rgb),.14); }
+  .banner .txt { display: flex; flex-direction: column; align-items: flex-start; gap: 11px; min-width: 0; }
+  .eyebrow {
+    display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px;
+    font-size: 11.5px; font-weight: 700; color: var(--on-secondary); background: var(--secondary); white-space: nowrap;
+  }
+  .eyebrow.lila, .eyebrow.celeste, .eyebrow.menta { color: var(--primary-900); }
+  .eyebrow.lila { background: var(--eyebrow-1); } .eyebrow.celeste { background: var(--eyebrow-2); } .eyebrow.menta { background: var(--eyebrow-3); }
+  .banner h2 { font-size: 19px; line-height: 1.2; font-weight: 700; color: var(--primary-ink); letter-spacing: -.2px; }
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 14px;
+    border-radius: 8px; background: var(--primary-800); color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap;
+    transition: filter .15s;
+  }
+  .btn-primary:hover { filter: brightness(1.12); }
+  .btn-primary[disabled] { background: var(--btn-disabled-bg); color: var(--btn-disabled-fg); cursor: default; filter: none; }
+  .banner .photo { width: 116px; height: 116px; border-radius: 16px; object-fit: cover; flex-shrink: 0; }
+
+  /* Secciones */
+  .sec-title {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 30px 2px 12px; font-size: 16.5px; font-weight: 700; color: var(--primary-900);
+  }
+  .sec-title a { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--primary-900); }
+  .sec-title a:hover { text-decoration: underline; }
+
+  /* Accesos rápidos */
+  .quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .quick button {
+    height: 66px; border-radius: 13px; background: var(--secondary); padding: 0 16px;
+    display: flex; align-items: center; gap: 12px; text-align: left; line-height: 1.2;
+    font-size: 14.5px; font-weight: 600; color: var(--on-secondary); transition: filter .15s, transform .15s;
+  }
+  .quick button:hover { filter: brightness(.96); transform: translateY(-1px); }
+  .quick button[disabled] { background: #ECEBE6; color: #8E9694; cursor: not-allowed; filter: none; transform: none; }
+  .quick small { display: block; font-size: 11.5px; font-weight: 500; margin-top: 2px; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
+  .card { background: #fff; border: 1px solid var(--borde); border-radius: 16px; box-shadow: var(--sombra-card); }
+
+  /* ---------- Composer ---------- */
+  .composer { padding: 16px; }
+  .composer .row { display: flex; gap: 12px; align-items: flex-start; }
+  .composer textarea {
+    flex: 1; min-height: 44px; resize: none; border: 1px solid var(--borde); border-radius: 13px; background: var(--crema-app);
+    padding: 12px 14px; font: inherit; font-size: 15px; color: var(--negro); outline: 0; line-height: 1.4; transition: border-color .15s, background .15s;
+  }
+  .composer textarea:focus { border-color: var(--primary-700); background: #fff; }
+  .composer textarea::placeholder { color: #8A9391; }
+  .values-pick { display: none; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0 56px; font-size: 13px; color: var(--gris); }
+  .composer[data-mode="reco"] .values-pick { display: flex; }
+  .ai {
+    margin-top: 14px; border-radius: 13px; background: var(--primary-50); padding: 12px 14px 14px;
+  }
+  .ai-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .ai-head strong { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--primary-900); }
+  .ai-head button { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--primary-800); }
+  .ai-head button:hover { text-decoration: underline; }
+  .ai-chips { display: flex; flex-wrap: wrap; gap: 8px; transition: opacity .2s; }
+  .ai-chips.loading { opacity: .35; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 15px; border-radius: 18px;
+    border: 1px solid #D5D8DD; background: #fff; font-size: 13.5px; font-weight: 600; color: var(--primary-900);
+    white-space: nowrap; transition: background .15s, border-color .15s;
+  }
+  .chip:hover { border-color: var(--primary-700); }
+  .chip.on { background: var(--primary-800); border-color: var(--primary-800); color: #fff; }
+  .composer-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #ECEDED; }
+  .mode {
+    display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 13px; border-radius: 10px;
+    font-size: 13.5px; font-weight: 600; color: var(--primary-900); transition: background .15s;
+  }
+  .mode:hover { background: var(--crema); }
+  .mode.on { background: var(--primary-100); }
+  .composer-foot .btn-primary { margin-left: auto; }
+
+  /* ---------- Feed ---------- */
+  .feed-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .feed-bar .search-btn { margin-left: auto; }
+  .post { padding: 18px 18px 8px; margin-bottom: 16px; }
+  .post[hidden] { display: none; }
+  .post-head { display: flex; align-items: center; gap: 12px; }
+  .post-head .who { flex: 1; min-width: 0; }
+  .post-head strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .post-head strong b { font-weight: 700; color: var(--primary-900); }
+  .post-head small { display: block; font-size: 12.5px; color: var(--gris); margin-top: 2px; }
+  .ghost-btn { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; color: var(--gris); transition: background .15s; }
+  .ghost-btn:hover { background: var(--crema); }
+  .post-body { font-size: 15px; line-height: 1.5; margin: 14px 0 0; color: #1D2523; }
+  .post-body h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 4px; }
+  .post-body .more { color: var(--primary-800); font-weight: 600; }
+  .post-body .rest[hidden] { display: none; }
+
+  .attach { margin-top: 14px; border-radius: 13px; background: var(--crema); overflow: hidden; }
+  .attach .file { display: flex; align-items: center; gap: 10px; padding: 11px 14px; font-size: 13px; font-weight: 600; color: var(--primary-900); }
+  .attach .file span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cert {
+    margin: 0 14px 14px; background: #fff; border-radius: 10px; border: 1px solid var(--borde);
+    display: flex; align-items: center; gap: 20px; padding: 22px 24px;
+  }
+  .cert .seal { width: 72px; height: 72px; border-radius: 50%; background: var(--primary-900); color: var(--accent-on-primary); display: grid; place-items: center; flex-shrink: 0; }
+  .cert label { font-size: 11px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--gris); }
+  .cert b { display: block; font-size: 21px; font-weight: 800; letter-spacing: -.3px; color: var(--primary-900); margin: 4px 0; }
+  .cert span { font-size: 13px; color: var(--gris); }
+
+  .reco { margin-top: 14px; border-radius: 13px; background: var(--secondary-50); padding: 18px; }
+  .reco .pair { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--primary-900); }
+  .reco blockquote { font-size: 16.5px; line-height: 1.45; font-weight: 500; color: var(--primary-ink); }
+  .reco .eyebrow { margin-top: 14px; }
+
+  .event-box { margin-top: 14px; border-radius: 13px; border: 1px solid var(--borde); display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 12px; }
+  .date {
+    width: 54px; height: 55px; border-radius: 9px; background: var(--date-bg); flex-shrink: 0;
+    display: grid; place-items: center; font-size: 21px; font-weight: 700; color: var(--date-fg);
+  }
+  .event-box .info { flex: 1; }
+  .event-box strong { display: block; font-size: 14.5px; font-weight: 600; }
+  .event-box small { display: block; font-size: 13px; color: var(--gris); margin-top: 2px; }
+  .btn-outline {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 13px; border-radius: 8px;
+    border: 1.5px solid var(--primary-800); color: var(--primary-900); font-size: 13px; font-weight: 700; background: #fff; white-space: nowrap;
+    transition: background .15s;
+  }
+  .btn-outline:hover { background: var(--primary-soft-hover); }
+  .btn-outline.done { border-color: transparent; background: var(--primary-100); cursor: default; }
+
+  .post-actions { display: flex; align-items: center; gap: 4px; margin-top: 12px; padding-top: 8px; border-top: 1px solid #ECEDED; }
+  .act { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: var(--gris); transition: background .15s, color .15s; }
+  .act:hover { background: var(--crema); color: var(--primary-900); }
+  .act.on { color: #C9483F; }
+  .act.on .ic { fill: #DE5C5C; stroke: #DE5C5C; }
+
+  /* ---------- Columna derecha ---------- */
+  .side .sec-title:first-child { margin-top: 30px; }
+  .list { padding: 4px 14px; }
+  .item { display: flex; align-items: center; gap: 11px; padding: 12px 2px; position: relative; }
+  .item + .item { border-top: 1px solid #ECEDED; }
+  .item .info { flex: 1; min-width: 0; }
+  .item strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item small { display: block; font-size: 12.5px; color: var(--gris); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #2B3340; margin-top: 3px; }
+  .status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, #E2B33C); flex-shrink: 0; }
+  .status.ok { --dot: var(--status-ok); } .status.send { --dot: var(--status-progress); }
+  .pill { flex-shrink: 0; background: var(--amarillo-pill); color: #23312F; border-radius: 12px; font-size: 11px; font-weight: 700; padding: 6px 9px; white-space: nowrap; }
+  .menu {
+    position: absolute; right: 0; top: 46px; z-index: 5; min-width: 190px; background: #fff; border: 1px solid var(--borde);
+    border-radius: 13px; box-shadow: 0 12px 28px rgba(var(--shadow-rgb),.16); padding: 6px;
+  }
+  .menu[hidden] { display: none; }
+  .menu button { display: flex; align-items: center; gap: 10px; width: 100%; height: 38px; padding: 0 10px; border-radius: 8px; font-size: 13.5px; font-weight: 500; text-align: left; color: var(--negro); }
+  .menu button:hover { background: var(--crema); }
+
+  /* Próximos eventos: pestañas de carpeta, como en la app */
+  .tabs { display: flex; position: relative; z-index: 1; }
+  .tab {
+    display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 13px; font-size: 12.5px; font-weight: 600; color: var(--primary-900);
+    border-radius: 13px 13px 0 0; border: 1px solid transparent; border-bottom: 0; white-space: nowrap;
+  }
+  .tab.on { background: #fff; border-color: var(--borde); margin-bottom: -1px; height: 39px; }
+  .events { border-radius: 0 16px 16px 16px; padding: 16px 14px 6px; }
+  .events .month { font-size: 13px; font-weight: 500; color: var(--gris); margin: 0 2px 2px; }
+  .events .month + .item { border-top: 0; }
+  .events .month:not(:first-child) { margin-top: 12px; padding-top: 14px; border-top: 1px solid #ECEDED; }
+  .panel[hidden] { display: none; }
+  .years { font-weight: 700; color: var(--primary-900); }
+
+  /* Tarjeta verde: el bloque firma */
+  .mandi-card {
+    position: relative; overflow: hidden; margin-top: 30px; border-radius: 20px; background: var(--primary-900); color: #fff; padding: 22px 22px 20px;
+  }
+  .mandi-card .deco { position: absolute; right: -30px; bottom: -40px; width: 160px; height: 160px; fill: var(--secondary); stroke: none; pointer-events: none; }
+  .mandi-card .eyebrow { background: var(--accent-on-primary-soft); color: var(--accent-on-primary); gap: 6px; }
+  .mandi-card h3 { font-size: 22px; font-weight: 800; letter-spacing: -.4px; line-height: 1.15; margin: 12px 0 16px; max-width: 220px; }
+  .mandi-card h3 em { font-style: normal; color: var(--accent-on-primary); }
+  .btn-lima { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 20px; background: var(--secondary); color: var(--on-secondary); font-size: 14px; font-weight: 700; position: relative; }
+  .btn-lima:hover { filter: brightness(.96); }
+
+  .circ { width: 40px; height: 40px; border-radius: 50%; background: var(--tone-1); color: var(--primary-900); display: grid; place-items: center; flex-shrink: 0; }
+  .circ.lima { background: var(--secondary); color: var(--on-secondary); } .circ.lila { background: var(--tone-3); } .circ.celeste { background: var(--tone-2); } .circ.crema { background: var(--crema); } .circ.naranja { background: var(--tone-4); }
+  .item .n { min-width: 22px; height: 20px; padding: 0 7px; border-radius: 10px; background: var(--primary-800); color: #fff; font-size: 11.5px; font-weight: 700; display: grid; place-items: center; }
+  .item .chev { color: var(--gris); }
+  a.item:hover strong, button.item:hover strong { color: var(--primary-800); }
+  button.item { width: 100%; text-align: left; }
+  .socials { display: flex; flex-wrap: wrap; gap: 8px; }
+  .socials .chip { height: 34px; padding: 0 12px; font-size: 13px; font-weight: 600; }
+
+  /* Aviso de interacción del prototipo */
+  .toast {
+    position: fixed; left: 50%; bottom: 32px; transform: translate(-50%, 12px); z-index: 50;
+    background: var(--negro); color: #fff; font-size: 13.5px; font-weight: 500; padding: 11px 18px; border-radius: 22px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 1240px) {
+    .cols { grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; }
+    .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hide-md { display: none; }
+  }
+  @media (max-width: 1020px) {
+    .wrap { padding: 0 22px; }
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .search { display: none; }
+  }
+  @media (max-width: 760px) {
+    .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hide-sm, .user .name { display: none; }
+    .user { padding: 0 8px 0 6px; }
+    .greet h1 { font-size: 28px; }
+  }
+  @media (max-width: 620px) {
+    .mandi span { display: none; }
+    .mandi { padding: 0; width: 44px; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Íconos de línea (trazo 1.8, como la app) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H14v-6h-4v6H5.5A1.5 1.5 0 0 1 4 19z"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="9" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.8"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.3c2 .8 3.5 2.9 3.5 5.7"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 20v-6M11 20V10M17 20V5M3 20h18"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2.5 9.5 12 5l9.5 4.5L12 14zM6.5 11.5V16c1.5 1.5 3.5 2.2 5.5 2.2s4-.7 5.5-2.2v-4.5M21.5 9.5V15"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M11 4.5V13h8.5A8.5 8.5 0 1 1 11 4.5zM14.5 3.6A7 7 0 0 1 20.4 9.5h-5.9z"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l1.9 6a2.5 2.5 0 0 0 1.6 1.6l6 1.9-6 1.9a2.5 2.5 0 0 0-1.6 1.6l-1.9 6-1.9-6a2.5 2.5 0 0 0-1.6-1.6l-6-1.9 6-1.9a2.5 2.5 0 0 0 1.6-1.6z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 5h15v11h-9l-4.5 3.5V16h-1.5z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9M12 16.8v.2"/></symbol>
+  <symbol id="i-contacts" viewBox="0 0 24 24"><rect x="4" y="3.5" width="14" height="17" rx="2.5"/><circle cx="11" cy="10" r="2.3"/><path d="M7.5 16.5c.6-1.8 1.9-2.7 3.5-2.7s2.9.9 3.5 2.7M20.5 7v3M20.5 13v3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-mega" viewBox="0 0 24 24"><path d="M4 10v4h3l8 4V6l-8 4zM18.5 9.5a3.5 3.5 0 0 1 0 5M8 14.5l1 4.5h2.5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M14 5l6 6-6 6M20 11H9a5 5 0 0 0-5 5v3"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1-3-5-4-5-1.5S12 8 12 8zM12 8c1-3 5-4 5-1.5S12 8 12 8z"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5.5"/><path d="M8.5 14 7 21l5-2.6 5 2.6-1.5-7"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5V3.5h6v1M9 10h6M9 14h6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M4 20h16M6 15l4-4.5 3 2.5L18 7M14.5 7H18v3.5"/></symbol>
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 20v-8M12 12c0-3-2-5-6-5 0 3.5 2 5 6 5zM12 10c0-3 2-5.5 6-5.5 0 3.5-2 5.5-6 5.5z"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M17 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1H10"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.8"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-13 5.1M4.5 12a7.5 7.5 0 0 1 13-5.1M17.5 3.5v3.5H14M6.5 20.5V17H10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.5v5.5c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6z"/></symbol>
+</svg>
+
+<div class="app" id="app">
+
+  <!-- Navegación -->
+  <aside class="rail">
+    <a class="rail-brand" data-toast="Inicio">
+      <img class="iso" src="assets/mandu-isologo-blanco.svg" alt="mandü">
+      <img class="full" src="assets/mandu-logo-blanco.svg" alt="mandü">
+    </a>
+    <nav>
+      <a class="nav-item on"><svg class="ic" width="24" height="24"><use href="#i-home"/></svg>Inicio</a>
+      <a class="nav-item" data-toast="Dashboard"><svg class="ic" width="24" height="24"><use href="#i-dash"/></svg>Dashboard</a>
+      <a class="nav-item" data-toast="Personas"><svg class="ic" width="24" height="24"><use href="#i-people"/></svg>Personas</a>
+      <a class="nav-item" data-toast="Desempeño"><svg class="ic" width="24" height="24"><use href="#i-bars"/></svg>Desempeño</a>
+      <a class="nav-item" data-toast="Objetivos"><svg class="ic" width="24" height="24"><use href="#i-target"/></svg>Objetivos</a>
+      <a class="nav-item" data-toast="Aprendizaje"><svg class="ic" width="24" height="24"><use href="#i-cap"/></svg>Aprendizaje</a>
+      <a class="nav-item" data-toast="Reportes"><svg class="ic" width="24" height="24"><use href="#i-pie"/></svg>Reportes</a>
+    </nav>
+    <button class="rail-toggle" id="railToggle" aria-label="Expandir menú">
+      <svg class="ic" width="20" height="20"><use href="#i-expand"/></svg><span>Contraer</span>
+    </button>
+  </aside>
+
+  <main>
+    <header class="hdr">
+      <div class="wrap">
+        <div class="topbar">
+          <label class="search">
+            <svg class="ic" width="19" height="19"><use href="#i-search"/></svg>
+            <input type="search" placeholder="Buscar personas, grupos o publicaciones">
+          </label>
+          <div class="top-actions">
+            <button class="mandi" data-toast="Habla con Mandi">
+              <svg class="ic fill" width="17" height="17"><use href="#i-spark"/></svg><span>Habla con Mandi</span>
+            </button>
+            <button class="icon-btn hide-md" data-toast="Directorio" aria-label="Directorio"><svg class="ic" width="22" height="22"><use href="#i-contacts"/></svg></button>
+            <button class="icon-btn hide-sm" data-toast="Mensajes" aria-label="Mensajes"><svg class="ic" width="22" height="22"><use href="#i-chat"/></svg></button>
+            <button class="icon-btn hide-md" data-toast="Ayuda" aria-label="Ayuda"><svg class="ic" width="22" height="22"><use href="#i-help"/></svg></button>
+            <button class="icon-btn" data-toast="8 notificaciones sin leer" aria-label="Notificaciones">
+              <svg class="ic" width="22" height="22"><use href="#i-bell"/></svg><i class="count">8</i>
+            </button>
+            <button class="user" data-toast="Mi perfil">
+              <span class="av sm">CR</span><span class="name">Carla</span>
+              <svg class="ic" width="16" height="16"><use href="#i-down"/></svg>
+            </button>
+            <span class="tenant" id="tenant"></span>
+          </div>
+        </div>
+
+        <div class="greet">
+          <span class="av lg">CR</span>
+          <div>
+            <h1>Hola, Carla</h1>
+            <p>Jueves 17 de diciembre · <b>3 pendientes para hoy</b></p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="wrap">
+
+        <!-- Para hoy -->
+        <section class="today-wrap" aria-label="Para hoy">
+        <div class="today" id="today">
+          <article class="banner">
+            <div class="txt">
+              <span class="eyebrow lila">Desempeño</span>
+              <h2>Evaluación Contagrama cierra en 3 días</h2>
+              <button class="btn-primary" data-toast="Evaluar desempeño">Evaluar ahora <svg class="ic" width="16" height="16" stroke-width="2"><use href="#i-arrow"/></svg></button>
+            </div>
+            <img class="photo" src="assets/foto-laptop.jpg" alt="">
+          </article>
+          <article class="banner">
+            <div class="txt">
+              <span class="eyebrow lila">Objetivos</span>
+              <h2>2 objetivos por definir este trimestre</h2>
+              <button class="btn-primary" data-toast="Definir mis objetivos">Definir objetivos</button>
+            </div>
+            <img class="photo" src="assets/foto-celular.jpg" alt="">
+          </article>
+          <article class="banner">
+            <div class="txt">
+              <span class="eyebrow celeste">Licencias</span>
+              <h2>20 días de vacaciones por vencer</h2>
+              <button class="btn-primary" data-toast="Pedir vacaciones">Pedir vacaciones</button>
+            </div>
+            <img class="photo" src="assets/foto-descanso.jpg" alt="">
+          </article>
+        </div>
+        <div class="today-nav">
+          <button class="car-arrow prev" id="carPrev" aria-label="Anterior"><svg class="ic" width="16" height="16" stroke-width="2.2"><use href="#i-chev"/></svg></button>
+          <div class="car-dots" id="todayDots"></div>
+          <button class="car-arrow" id="carNext" aria-label="Siguiente"><svg class="ic" width="16" height="16" stroke-width="2.2"><use href="#i-chev"/></svg></button>
+        </div>
+        </section>
+
+        <!-- Accesos rápidos -->
+        <h2 class="sec-title">Accesos rápidos</h2>
+        <section class="quick">
+          <button data-toast="Definir mis objetivos"><svg class="ic" width="26" height="26" stroke-width="1.7"><use href="#i-target"/></svg><span>Definir mis objetivos</span></button>
+          <button data-toast="Evaluar desempeño"><svg class="ic" width="26" height="26" stroke-width="1.7"><use href="#i-clip"/></svg><span>Evaluar desempeño</span></button>
+          <button disabled><svg class="ic" width="26" height="26" stroke-width="1.7"><use href="#i-star"/></svg><span>Evaluar potencial<small>Aún no disponible</small></span></button>
+          <button data-toast="Ver mis resultados"><svg class="ic" width="26" height="26" stroke-width="1.7"><use href="#i-trend"/></svg><span>Ver mis resultados</span></button>
+          <button data-toast="Crear planes de desarrollo"><svg class="ic" width="26" height="26" stroke-width="1.7"><use href="#i-sprout"/></svg><span>Crear planes de desarrollo</span></button>
+        </section>
+
+        <div class="cols">
+
+          <!-- Columna principal -->
+          <div>
+            <h2 class="sec-title">Novedades</h2>
+
+            <section class="card composer" id="composer" data-mode="pub">
+              <div class="row">
+                <span class="av">CR</span>
+                <textarea id="draft" rows="1" placeholder="¿Sobre qué hablarás hoy?"></textarea>
+              </div>
+              <div class="values-pick">
+                Valor:
+                <button class="chip on" data-value="Soy champion de mi producto">Soy champion de mi producto</button>
+                <button class="chip" data-value="Hago que las cosas sucedan">Hago que las cosas sucedan</button>
+                <button class="chip" data-value="Hago que los demás brillen">Hago que los demás brillen</button>
+              </div>
+              <div class="ai">
+                <div class="ai-head">
+                  <strong><svg class="ic fill" width="15" height="15"><use href="#i-spark"/></svg>Sugerencias IA</strong>
+                  <button id="regen"><svg class="ic" width="15" height="15" stroke-width="2"><use href="#i-refresh"/></svg>Regenerar</button>
+                </div>
+                <div class="ai-chips" id="aiChips"></div>
+              </div>
+              <div class="composer-foot">
+                <button class="mode on" data-mode="pub"><svg class="ic" width="19" height="19"><use href="#i-mega"/></svg>Publicación</button>
+                <button class="mode" data-mode="reco"><svg class="ic" width="19" height="19"><use href="#i-heart"/></svg>Reconocimiento</button>
+                <button class="mode" data-mode="ia"><svg class="ic fill" width="17" height="17"><use href="#i-spark"/></svg>Escribe con IA</button>
+                <button class="btn-primary" id="publish" disabled>Publicar</button>
+              </div>
+            </section>
+
+            <div class="feed-bar" style="margin-top:22px">
+              <button class="chip on" data-filter="all">Todo</button>
+              <button class="chip" data-filter="pub">Publicaciones</button>
+              <button class="chip" data-filter="reco">Reconocimientos</button>
+              <button class="chip" data-filter="cap">Capacitación</button>
+              <button class="ghost-btn search-btn" data-toast="Buscar en el feed" aria-label="Buscar en el feed"><svg class="ic" width="20" height="20"><use href="#i-search"/></svg></button>
+            </div>
+
+            <div id="feed">
+              <article class="card post" data-type="cap">
+                <div class="post-head">
+                  <span class="av c-celeste">MG</span>
+                  <div class="who">
+                    <strong>Martín Giménez publicó en <b>Capacitación</b></strong>
+                    <small>Team Leader · 17 de diciembre · Grupo público</small>
+                  </div>
+                  <button class="ghost-btn" data-toast="Opciones de la publicación" aria-label="Opciones"><svg class="ic" width="20" height="20"><use href="#i-more"/></svg></button>
+                </div>
+                <div class="post-body">
+                  <h3>¡Formación completada!</h3>
+                  Terminé mi curso de Project Management, una oportunidad para incorporar<span class="dots">… </span><span class="rest" hidden> nuevas herramientas de planificación y seguimiento que ya estoy aplicando con el equipo. Gracias a quienes acompañaron el proceso. </span><a class="more">Ver más</a>
+                </div>
+                <div class="attach">
+                  <div class="file"><svg class="ic" width="18" height="18"><use href="#i-file"/></svg><span>Certificado_Project_Management.pdf</span><a data-toast="Abrir certificado">Abrir</a></div>
+                  <div class="cert">
+                    <span class="seal"><svg class="ic" width="34" height="34" stroke-width="1.6"><use href="#i-medal"/></svg></span>
+                    <div>
+                      <label>Certificado profesional</label>
+                      <b>Project Management</b>
+                      <span>7 cursos · completado el 10 de noviembre de 2026</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="post-actions">
+                  <button class="act like"><svg class="ic" width="19" height="19"><use href="#i-heart"/></svg><span>24</span></button>
+                  <button class="act" data-toast="Comentarios"><svg class="ic" width="19" height="19"><use href="#i-chat"/></svg>6</button>
+                  <button class="act" data-toast="Compartir"><svg class="ic" width="19" height="19"><use href="#i-share"/></svg>Compartir</button>
+                </div>
+              </article>
+
+              <article class="card post" data-type="reco">
+                <div class="post-head">
+                  <span class="av c-lila">LB</span>
+                  <div class="who">
+                    <strong>Lucía Benítez reconoció a <b>Tomás Aguirre</b></strong>
+                    <small>Product Designer · 16 de diciembre · Mural de Mandü</small>
+                  </div>
+                  <button class="ghost-btn" data-toast="Opciones de la publicación" aria-label="Opciones"><svg class="ic" width="20" height="20"><use href="#i-more"/></svg></button>
+                </div>
+                <div class="reco">
+                  <div class="pair">
+                    <span class="av sm c-lila">LB</span>
+                    <svg class="ic" width="18" height="18" stroke-width="2"><use href="#i-arrow"/></svg>
+                    <span class="av sm c-naranja">TA</span>
+                  </div>
+                  <blockquote>Tomás destrabó la integración de firma en dos días y dejó todo documentado para el resto del equipo.</blockquote>
+                  <span class="eyebrow">Hago que las cosas sucedan</span>
+                </div>
+                <div class="post-actions">
+                  <button class="act like on"><svg class="ic" width="19" height="19"><use href="#i-heart"/></svg><span>41</span></button>
+                  <button class="act" data-toast="Comentarios"><svg class="ic" width="19" height="19"><use href="#i-chat"/></svg>9</button>
+                  <button class="act" data-toast="Compartir"><svg class="ic" width="19" height="19"><use href="#i-share"/></svg>Compartir</button>
+                </div>
+              </article>
+
+              <article class="card post" data-type="pub">
+                <div class="post-head">
+                  <span class="av c-verde">CI</span>
+                  <div class="who">
+                    <strong>Comunicación interna publicó en <b>Mural de Mandü</b></strong>
+                    <small>15 de diciembre · Toda la empresa</small>
+                  </div>
+                  <button class="ghost-btn" data-toast="Opciones de la publicación" aria-label="Opciones"><svg class="ic" width="20" height="20"><use href="#i-more"/></svg></button>
+                </div>
+                <div class="post-body">
+                  <h3>Brindis de fin de año</h3>
+                  Cerramos el año juntos. Habrá música, premios a los valores del año y un espacio para repasar lo que logramos como equipo.
+                </div>
+                <div class="event-box">
+                  <span class="date">18</span>
+                  <div class="info"><strong>Viernes 18 de diciembre · 18:00 h</strong><small>Terraza, piso 7 · También por streaming</small></div>
+                  <button class="btn-outline rsvp">Confirmar asistencia</button>
+                </div>
+                <div class="post-actions">
+                  <button class="act like"><svg class="ic" width="19" height="19"><use href="#i-heart"/></svg><span>58</span></button>
+                  <button class="act" data-toast="Comentarios"><svg class="ic" width="19" height="19"><use href="#i-chat"/></svg>14</button>
+                  <button class="act" data-toast="Compartir"><svg class="ic" width="19" height="19"><use href="#i-share"/></svg>Compartir</button>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Columna derecha -->
+          <aside class="side">
+            <h2 class="sec-title">Mi equipo <a data-toast="Todo mi equipo">Ver todo <svg class="ic" width="14" height="14" stroke-width="2.4"><use href="#i-chev"/></svg></a></h2>
+            <section class="card list" id="team"></section>
+
+            <h2 class="sec-title">Próximos eventos <a data-toast="Todos los eventos">Ver todos <svg class="ic" width="14" height="14" stroke-width="2.4"><use href="#i-chev"/></svg></a></h2>
+            <div class="tabs" id="evTabs">
+              <button class="tab on" data-panel="cumples"><svg class="ic" width="17" height="17"><use href="#i-gift"/></svg>Cumpleaños</button>
+              <button class="tab" data-panel="aniversarios"><svg class="ic" width="17" height="17"><use href="#i-medal"/></svg>Aniversarios</button>
+              <button class="tab" data-panel="feriados"><svg class="ic" width="17" height="17"><use href="#i-flag"/></svg>Feriados</button>
+            </div>
+            <section class="card events" id="events"></section>
+
+            <section class="mandi-card">
+              <svg class="deco" viewBox="0 0 24 24"><use href="#i-spark"/></svg>
+              <span class="eyebrow"><svg class="ic fill" width="12" height="12"><use href="#i-spark"/></svg>Mandü AI</span>
+              <h3>Inteligencia que <em>trabaja para vos</em></h3>
+              <button class="btn-lima" data-toast="Habla con Mandi">Habla con Mandi <svg class="ic" width="16" height="16" stroke-width="2.2"><use href="#i-arrow"/></svg></button>
+            </section>
+
+            <h2 class="sec-title">Valores <a data-toast="Todos los valores">Ver todo <svg class="ic" width="14" height="14" stroke-width="2.4"><use href="#i-chev"/></svg></a></h2>
+            <section class="card list">
+              <div class="item"><span class="circ"><svg class="ic" width="20" height="20"><use href="#i-heart"/></svg></span><div class="info"><strong>Soy champion de mi producto</strong><small>12 reconocimientos este mes</small></div></div>
+              <div class="item"><span class="circ lima"><svg class="ic" width="20" height="20"><use href="#i-trend"/></svg></span><div class="info"><strong>Hago que las cosas sucedan</strong><small>9 reconocimientos este mes</small></div></div>
+              <div class="item"><span class="circ lila"><svg class="ic" width="20" height="20"><use href="#i-people"/></svg></span><div class="info"><strong>Hago que los demás brillen</strong><small>7 reconocimientos este mes</small></div></div>
+            </section>
+
+            <h2 class="sec-title">Mis grupos <a data-toast="Todos mis grupos">Ver todo <svg class="ic" width="14" height="14" stroke-width="2.4"><use href="#i-chev"/></svg></a></h2>
+            <section class="card list">
+              <button class="item" data-toast="Avances IA – Mandü"><span class="circ crema"><svg class="ic fill" width="18" height="18"><use href="#i-spark"/></svg></span><div class="info"><strong>Avances IA – Mandü</strong><small>3 publicaciones nuevas</small></div><span class="n">3</span></button>
+              <button class="item" data-toast="Capacitación"><span class="circ crema"><svg class="ic" width="20" height="20"><use href="#i-cap"/></svg></span><div class="info"><strong>Capacitación</strong><small>1 publicación nueva</small></div><span class="n">1</span></button>
+              <button class="item" data-toast="Mural de Mandü"><span class="circ crema"><svg class="ic" width="20" height="20"><use href="#i-mega"/></svg></span><div class="info"><strong>Mural de Mandü</strong><small>Al día</small></div><svg class="ic chev" width="18" height="18" stroke-width="2"><use href="#i-chev"/></svg></button>
+              <button class="item" data-toast="Seguridad"><span class="circ crema"><svg class="ic" width="20" height="20"><use href="#i-shield"/></svg></span><div class="info"><strong>Seguridad</strong><small>Al día</small></div><svg class="ic chev" width="18" height="18" stroke-width="2"><use href="#i-chev"/></svg></button>
+            </section>
+
+            <h2 class="sec-title">Síguenos en nuestras redes</h2>
+            <div class="socials">
+              <a class="chip" data-toast="Instagram Argentina">Instagram Argentina <svg class="ic" width="14" height="14" stroke-width="2"><use href="#i-ext"/></svg></a>
+              <a class="chip" data-toast="Instagram Perú">Instagram Perú <svg class="ic" width="14" height="14" stroke-width="2"><use href="#i-ext"/></svg></a>
+              <a class="chip" data-toast="LinkedIn">LinkedIn <svg class="ic" width="14" height="14" stroke-width="2"><use href="#i-ext"/></svg></a>
+              <a class="chip" data-toast="Página web">Página web <svg class="ic" width="14" height="14" stroke-width="2"><use href="#i-ext"/></svg></a>
+              <a class="chip" data-toast="YouTube Perú">YouTube Perú <svg class="ic" width="14" height="14" stroke-width="2"><use href="#i-ext"/></svg></a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const icon = (id, size = 18, extra = '') => `<svg class="ic ${extra}" width="${size}" height="${size}"><use href="#i-${id}"/></svg>`;
+
+  /* ---------- Tema: el logo del cliente acompaña a los colores (html[data-tema]) ---------- */
+  const TEMAS = {
+    mandu: { nombre: 'Grupo Andino Inmobiliario', logo: 'assets/logo-cliente-grupo-andino-violeta.png', cuadrado: false },
+    'la-caja': { nombre: 'La Caja Seguros', logo: 'assets/logo-cliente-la-caja.jpg', respaldo: 'https://cdn.turecibo.com/media/custom/login/lacaja_logo.jpg', cuadrado: true },
+  };
+  const tema = TEMAS[document.documentElement.dataset.tema] || TEMAS.mandu;
+  (() => {
+    const box = $('#tenant'), img = new Image();
+    box.classList.toggle('square', tema.cuadrado);
+    img.alt = tema.nombre;
+    /* Si el archivo local no está, prueba el enlace de respaldo; si tampoco carga, muestra el nombre */
+    img.onerror = () => {
+      if (tema.respaldo && img.src !== tema.respaldo) { img.src = tema.respaldo; return; }
+      box.classList.remove('square'); box.innerHTML = `<b>${tema.nombre.toUpperCase()}</b>`;
+    };
+    img.src = tema.logo;
+    box.append(img);
+  })();
+
+  /* ---------- Aviso de interacción ---------- */
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  /* ---------- Carrusel de pendientes (solo cuando no entran los 3 en fila) ---------- */
+  const today = $('#today'), dotsBox = $('#todayDots'), carPrev = $('#carPrev'), carNext = $('#carNext');
+  function carousel() {
+    const c = $$('.banner', today);
+    const step = c[1].offsetLeft - c[0].offsetLeft;
+    const overflow = today.scrollWidth - today.clientWidth;
+    const pages = overflow > 4 && step > 0 ? Math.round(overflow / step) + 1 : 1;
+    const idx = step > 0 ? Math.min(pages - 1, Math.round(today.scrollLeft / step)) : 0;
+    return { step, pages, idx };
+  }
+  function syncCarousel() {
+    const { pages, idx } = carousel();
+    if (dotsBox.children.length !== pages) {
+      dotsBox.innerHTML = Array.from({ length: pages }, (_, i) => `<button data-i="${i}" aria-label="Ir al grupo ${i + 1}"></button>`).join('');
+    }
+    [...dotsBox.children].forEach((d, i) => d.classList.toggle('on', i === idx));
+    carPrev.disabled = idx === 0; carNext.disabled = idx === pages - 1;
+  }
+  const goTo = i => today.scrollTo({ left: i * carousel().step, behavior: 'smooth' });
+  dotsBox.addEventListener('click', e => { const d = e.target.closest('button'); if (d) goTo(+d.dataset.i); });
+  carPrev.addEventListener('click', () => goTo(carousel().idx - 1));
+  carNext.addEventListener('click', () => goTo(carousel().idx + 1));
+  today.addEventListener('scroll', () => requestAnimationFrame(syncCarousel));
+  new ResizeObserver(syncCarousel).observe(today);
+
+  /* Arrastre con mouse (el táctil y el trackpad ya scrollean solos) */
+  let drag = null;
+  today.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || carousel().pages === 1 || e.target.closest('button')) return;
+    drag = { x: e.clientX, left: today.scrollLeft, moved: false };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 5) { drag.moved = true; today.classList.add('dragging'); }
+    if (drag.moved) today.scrollLeft = drag.left - dx;
+  });
+  window.addEventListener('pointerup', () => {
+    if (!drag) return;
+    const moved = drag.moved; drag = null;
+    if (moved) { const { step } = carousel(); const i = Math.round(today.scrollLeft / step); today.classList.remove('dragging'); goTo(i); }
+  });
+
+  /* ---------- Mi equipo ---------- */
+  const team = [
+    { ini: 'JF', color: 'c-menta', name: 'Julián Ferreyra', role: 'Backend Developer', status: 'Evaluación pendiente', cls: '' },
+    { ini: 'LB', color: 'c-lila', name: 'Lucía Benítez', role: 'Product Designer', status: 'Objetivos al día', cls: 'ok' },
+    { ini: 'TA', color: 'c-naranja', name: 'Tomás Aguirre', role: 'QA Analyst', status: 'Plan de desarrollo en curso', cls: 'send' },
+  ];
+  $('#team').innerHTML = team.map(p => `
+    <div class="item">
+      <span class="av ${p.color}">${p.ini}</span>
+      <div class="info"><strong>${p.name}</strong><small>${p.role}</small><span class="status ${p.cls}">${p.status}</span></div>
+      <button class="btn-outline menu-btn" aria-haspopup="true">Acciones ${icon('down', 14)}</button>
+      <div class="menu" hidden>
+        <button data-toast="Dar feedback a ${p.name}">${icon('chat')}Dar feedback</button>
+        <button data-toast="Reconocer a ${p.name}">${icon('heart')}Reconocer</button>
+        <button data-toast="Evaluar a ${p.name}">${icon('clip')}Evaluar desempeño</button>
+        <button data-toast="Perfil de ${p.name}">${icon('people')}Ver perfil</button>
+      </div>
+    </div>`).join('');
+
+  /* ---------- Próximos eventos ---------- */
+  const person = (p, right) => `
+    <div class="item">
+      <span class="av ${p.color}">${p.ini}</span>
+      <div class="info"><strong>${p.name}</strong><small>${p.sub}</small></div>
+      ${right}
+    </div>`;
+  const pill = t => `<span class="pill">${t}</span>`;
+  const greetBtn = (p, label) => `<button class="btn-outline greet-btn" data-name="${p.name.split(' ')[0]}">${label}</button>`;
+
+  const cumplesHoy = [
+    { ini: 'CS', color: 'c-lila', name: 'Camila Soto', sub: 'QA Analyst' },
+    { ini: 'PN', color: 'c-celeste', name: 'Paula Navarro', sub: 'Revenue Operations Specialist' },
+  ];
+  const cumplesPronto = [
+    { ini: 'IV', color: 'c-naranja', name: 'Isabel Varela', sub: 'Viernes 18 · Client Support' },
+    { ini: 'LQ', color: 'c-menta', name: 'Luis Quiroga', sub: 'Viernes 18 · Customer Success' },
+  ];
+  const aniversarios = [
+    { ini: 'BO', color: 'c-amarillo', name: 'Belén Ortiz', sub: 'Viernes 18 · Corporate Lawyer', y: 2, in: 'Mañana' },
+    { ini: 'FM', color: 'c-celeste', name: 'Federico Molina', sub: 'Viernes 18 · Sales Leader', y: 3, in: 'Mañana' },
+    { ini: 'AJ', color: 'c-lila', name: 'Ana Juárez', sub: 'Sábado 19 · Functional Support', y: 4, in: 'Faltan 2 días' },
+    { ini: 'SM', color: 'c-menta', name: 'Stefanía Di Marco', sub: 'Lunes 21 · Team Lead Retention', y: 6, in: 'Faltan 4 días' },
+  ];
+  const feriados = [
+    { d: '25', name: 'Navidad', sub: 'Viernes', in: 'Faltan 8 días' },
+    { d: '01', name: 'Año Nuevo', sub: 'Viernes · enero 2027', in: 'Faltan 15 días' },
+  ];
+  $('#events').innerHTML = `
+    <div class="panel" data-panel="cumples">
+      <p class="month">Hoy · jueves 17</p>
+      ${cumplesHoy.map(p => person(p, greetBtn(p, 'Saludar'))).join('')}
+      <p class="month">Próximos días</p>
+      ${cumplesPronto.map(p => person(p, pill('Mañana'))).join('')}
+    </div>
+    <div class="panel" data-panel="aniversarios" hidden>
+      <p class="month">Diciembre 2026</p>
+      ${aniversarios.map(p => person({ ...p, sub: `<span class="years">${p.y} años</span> · ${p.sub}` }, pill(p.in))).join('')}
+    </div>
+    <div class="panel" data-panel="feriados" hidden>
+      <p class="month">Diciembre 2026</p>
+      ${feriados.map(f => `<div class="item"><span class="date">${f.d}</span><div class="info"><strong>${f.name}</strong><small>${f.sub}</small></div>${pill(f.in)}</div>`).join('')}
+    </div>`;
+
+  $('#evTabs').addEventListener('click', e => {
+    const tab = e.target.closest('.tab'); if (!tab) return;
+    $$('#evTabs .tab').forEach(t => t.classList.toggle('on', t === tab));
+    $$('#events .panel').forEach(p => p.hidden = p.dataset.panel !== tab.dataset.panel);
+  });
+
+  /* ---------- Composer ---------- */
+  const draft = $('#draft'), publish = $('#publish'), composer = $('#composer');
+  const placeholders = { pub: '¿Sobre qué hablarás hoy?', reco: 'Reconocer a alguien del equipo…', ia: 'Una idea breve y Mandi arma el borrador…' };
+  const suggestions = [
+    [
+      ['Cumpleaños de Camila', '¡Feliz cumpleaños, Camila! Que sea un gran día junto al equipo.'],
+      ['Trayectoria de Federico', 'Federico cumple 3 años en Mandü. Gracias por tanto compromiso y por hacer crecer al equipo de ventas.'],
+      ['Últimos días Evaluación Contagrama', 'Últimos días para completar la Evaluación Contagrama: cierra el domingo 20. Cada respuesta cuenta.'],
+      ['Trivia relámpago en equipo', 'Trivia relámpago del viernes: 5 preguntas, 10 minutos y premio para el equipo ganador. ¿Quién se suma?'],
+    ],
+    [
+      ['Bienvenida a nuevos ingresos', 'Esta semana se suman tres personas al equipo. ¡Bienvenidas! Cualquier duda, este es el lugar para preguntar.'],
+      ['Logro del equipo este mes', 'Cerramos diciembre con todos los objetivos del trimestre cumplidos. Gracias al equipo por el esfuerzo.'],
+      ['Recordatorio de objetivos', 'Recordatorio: la definición de objetivos del próximo trimestre está abierta hasta el 30 de diciembre.'],
+      ['Agradecimiento de fin de año', 'Gracias por un año de mucho trabajo y aprendizaje compartido. Nos vemos en el brindis del viernes.'],
+    ],
+  ];
+  let setIdx = 0;
+  function renderChips() {
+    $('#aiChips').innerHTML = suggestions[setIdx].map(([label], i) => `<button class="chip" data-i="${i}">${label}</button>`).join('');
+  }
+  renderChips();
+
+  function syncDraft() {
+    draft.style.height = 'auto';
+    draft.style.height = Math.max(44, draft.scrollHeight + 2) + 'px';
+    publish.disabled = !draft.value.trim();
+  }
+  draft.addEventListener('input', syncDraft);
+
+  $('#aiChips').addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    draft.value = suggestions[setIdx][c.dataset.i][1];
+    syncDraft(); draft.focus();
+  });
+  $('#regen').addEventListener('click', () => {
+    const box = $('#aiChips'); box.classList.add('loading');
+    setTimeout(() => { setIdx = (setIdx + 1) % suggestions.length; renderChips(); box.classList.remove('loading'); }, 350);
+  });
+  $$('.mode').forEach(m => m.addEventListener('click', () => {
+    $$('.mode').forEach(x => x.classList.toggle('on', x === m));
+    composer.dataset.mode = m.dataset.mode;
+    draft.placeholder = placeholders[m.dataset.mode];
+    draft.focus();
+  }));
+  $$('.values-pick .chip').forEach(c => c.addEventListener('click', () => {
+    $$('.values-pick .chip').forEach(x => x.classList.toggle('on', x === c));
+  }));
+
+  const actions = (n) => `
+    <div class="post-actions">
+      <button class="act like">${icon('heart', 19)}<span>${n}</span></button>
+      <button class="act" data-toast="Comentarios">${icon('chat', 19)}0</button>
+      <button class="act" data-toast="Compartir">${icon('share', 19)}Compartir</button>
+    </div>`;
+  publish.addEventListener('click', () => {
+    const text = draft.value.trim(); if (!text) return;
+    const isReco = composer.dataset.mode === 'reco';
+    const safe = text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const el = document.createElement('article');
+    el.className = 'card post'; el.dataset.type = isReco ? 'reco' : 'pub';
+    el.innerHTML = `
+      <div class="post-head">
+        <span class="av">CR</span>
+        <div class="who"><strong>${isReco ? 'Carla Rodríguez publicó un <b>reconocimiento</b>' : 'Carla Rodríguez publicó en <b>Mural de Mandü</b>'}</strong><small>Ahora · Toda la empresa</small></div>
+        <button class="ghost-btn" data-toast="Opciones de la publicación" aria-label="Opciones">${icon('more', 20)}</button>
+      </div>
+      ${isReco
+        ? `<div class="reco"><blockquote>${safe}</blockquote><span class="eyebrow">${$('.values-pick .chip.on').dataset.value}</span></div>`
+        : `<div class="post-body">${safe}</div>`}
+      ${actions(0)}`;
+    $('#feed').prepend(el);
+    draft.value = ''; syncDraft();
+    $$('.feed-bar .chip').forEach(c => c.classList.toggle('on', c.dataset.filter === 'all'));
+    $$('#feed .post').forEach(p => p.hidden = false);
+    toast(isReco ? 'Reconocimiento publicado' : 'Publicación compartida');
+  });
+
+  /* ---------- Feed ---------- */
+  $$('.feed-bar .chip').forEach(c => c.addEventListener('click', () => {
+    $$('.feed-bar .chip').forEach(x => x.classList.toggle('on', x === c));
+    $$('#feed .post').forEach(p => p.hidden = c.dataset.filter !== 'all' && p.dataset.type !== c.dataset.filter);
+  }));
+
+  /* ---------- Interacciones generales ---------- */
+  document.addEventListener('click', e => {
+    const menuBtn = e.target.closest('.menu-btn');
+    $$('.menu').forEach(m => { if (!menuBtn || m !== menuBtn.nextElementSibling) m.hidden = true; });
+    if (menuBtn) { const m = menuBtn.nextElementSibling; m.hidden = !m.hidden; return; }
+
+    const like = e.target.closest('.like');
+    if (like) {
+      const n = $('span', like); const on = like.classList.toggle('on');
+      n.textContent = +n.textContent + (on ? 1 : -1); return;
+    }
+    const more = e.target.closest('.more');
+    if (more) {
+      const body = more.closest('.post-body'), rest = $('.rest', body);
+      rest.hidden = !rest.hidden; $('.dots', body).hidden = !rest.hidden;
+      more.textContent = rest.hidden ? 'Ver más' : 'Ver menos'; return;
+    }
+    const g = e.target.closest('.greet-btn');
+    if (g && !g.classList.contains('done')) {
+      g.classList.add('done'); g.innerHTML = icon('check', 15) + 'Enviado';
+      toast('Saludo enviado a ' + g.dataset.name); return;
+    }
+    const rsvp = e.target.closest('.rsvp');
+    if (rsvp && !rsvp.classList.contains('done')) {
+      rsvp.classList.add('done'); rsvp.innerHTML = icon('check', 15) + 'Asistencia confirmada';
+      toast('Asistencia confirmada'); return;
+    }
+    const t = e.target.closest('[data-toast]');
+    if (t) toast(t.dataset.toast);
+  });
+
+  $('#railToggle').addEventListener('click', () => {
+    const open = $('#app').classList.toggle('open');
+    $('#railToggle').setAttribute('aria-label', open ? 'Contraer menú' : 'Expandir menú');
+  });
+</script>
+</body>
+</html>

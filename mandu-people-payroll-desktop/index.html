@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mandü People · Inicio · prototipo desktop</title>
+<link rel="stylesheet" href="pp.css">
+</head>
+<body data-modulo="people" data-pantalla="inicio">
+
+<div class="app" id="app">
+  <aside class="side" id="side"></aside>
+  <div class="main">
+    <header class="bar" id="bar"></header>
+
+    <main class="page">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">Gestión de personas</span>
+          <h1 style="margin-top: 10px">Hola, Analía</h1>
+          <p>Jueves 17 de diciembre · así está la dotación hoy</p>
+        </div>
+        <div class="head-actions">
+          <div class="pop-wrap">
+            <button class="company" data-pop aria-label="Cambiar de empresa">
+              <span class="circ crema" id="coIcon"></span>
+              <span><small>Empresa</small><strong id="coName">Visma Latam</strong></span>
+              <span id="coChev"></span>
+            </button>
+            <div class="pop" id="coPop"></div>
+          </div>
+          <button class="btn btn-ghost" data-toast="Versión anterior">Versión anterior</button>
+        </div>
+      </div>
+
+      <section class="kpis" id="kpis" aria-label="Indicadores del día"></section>
+
+      <div class="cols">
+        <div>
+          <section class="card panel" aria-labelledby="indTitle">
+            <div class="panel-head">
+              <h2 id="indTitle">Indicadores</h2>
+              <div class="panel-tools">
+                <button class="period" data-toast="Filtrar por período"><span>Diciembre 2026</span><span id="perChev"></span></button>
+                <button class="tool on" id="viewChart" aria-label="Ver como gráfico" title="Gráfico" aria-pressed="true"></button>
+                <button class="tool" id="viewTable" aria-label="Ver como tabla" title="Tabla" aria-pressed="false"></button>
+                <button class="tool" id="refresh" aria-label="Actualizar" title="Actualizar"></button>
+              </div>
+            </div>
+            <div class="chips" id="indTabs" role="tablist" aria-label="Indicador"></div>
+            <p class="chart-sum" id="chartSum"></p>
+            <div class="chart-body" id="chartBody"></div>
+          </section>
+
+          <section class="card help">
+            <span class="circ celeste" id="helpIcon"></span>
+            <div>
+              <h3>¿Necesitas ayuda?</h3>
+              <p>Consultá nuestra Guía de funcionalidades y casos de usos prácticos o también en el glosario de definiciones.</p>
+            </div>
+            <a class="link" data-toast="Documentación">Ver documentación <span id="helpArrow"></span></a>
+          </section>
+        </div>
+
+        <aside>
+          <h2 class="sec-title">Accesos rápidos</h2>
+          <div class="quick" id="quick"></div>
+
+          <section class="firma">
+            <img class="deco" src="assets/mandu-isologo-blanco.svg" alt="">
+            <span class="eyebrow">Primeros pasos</span>
+            <h3>Comenzá a configurar tu información de forma <em>rápida y sencilla</em></h3>
+            <button class="btn-lima" data-toast="Documentación">Ver documentación <span id="firmaArrow"></span></button>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="pp.js"></script>
+<script>
+  const { $, $$, icon, toast, tip, tipOff, fmt } = PP;
+
+  /* Íconos de los bloques estáticos */
+  $('#coIcon').innerHTML = icon('building', 18);
+  $('#coChev').innerHTML = icon('down', 16);
+  $('#perChev').innerHTML = icon('down', 15);
+  $('#viewChart').innerHTML = icon('bars', 18);
+  $('#viewTable').innerHTML = icon('table', 18);
+  $('#refresh').innerHTML = icon('refresh', 18);
+  $('#helpIcon').innerHTML = icon('help');
+  $('#helpArrow').innerHTML = icon('arrow', 16);
+  $('#firmaArrow').innerHTML = icon('arrow', 16);
+
+  /* Empresa */
+  const EMPRESAS = ['Visma Latam', 'Visma Argentina S.A.', 'Visma Chile SpA'];
+  const renderEmpresas = () => $('#coPop').innerHTML = '<div class="pop-title">Empresa</div>' + EMPRESAS.map(e =>
+    `<button class="pop-item" data-empresa="${e}">${icon('building', 18)}<span><strong>${e}</strong></span>${e === $('#coName').textContent ? icon('check', 17) : ''}</button>`).join('');
+  renderEmpresas();
+  $('#coPop').addEventListener('click', e => {
+    const b = e.target.closest('[data-empresa]');
+    if (!b) return;
+    $('#coName').textContent = b.dataset.empresa;
+    renderEmpresas();
+    toast(`Empresa: ${b.dataset.empresa}`);
+  });
+
+  /* Indicadores del día (datos ficticios) */
+  const KPIS = [
+    { label: 'Colaboradores', icon: 'people', color: '', n: 1509, ctx: 'Activos' },
+    { label: 'Altas', icon: 'user-plus', color: 'lima', n: 15, ctx: 'En el mes' },
+    { label: 'Bajas', icon: 'user-minus', color: 'naranja', n: 21, ctx: 'En el mes' },
+    { label: 'Vacaciones', icon: 'luggage', color: 'celeste', n: 5, ctx: 'En el día de hoy' },
+    { label: 'Ausencias', icon: 'cal-x', color: 'lila', n: 12, ctx: 'En el día de hoy' },
+  ];
+  $('#kpis').innerHTML = KPIS.map(k => `
+    <button class="card kpi" data-toast="${k.label}">
+      <span class="kpi-top"><span class="circ ${k.color}">${icon(k.icon)}</span>${k.label}${icon('arrow', 16)}</span>
+      <b>${fmt(k.n)}<small>${k.ctx}</small></b>
+    </button>`).join('');
+
+  /* Accesos rápidos */
+  $('#quick').innerHTML = `
+    <a href="colaboradores.html">${icon('dollar')}Gestión de nómina${icon('arrow', 17)}</a>
+    <button data-toast="Monitor de procesos">${icon('monitor')}Monitor de procesos${icon('arrow', 17)}</button>
+    <button data-toast="Tu Recibo Administrador">${icon('file')}Tu Recibo Administrador${icon('ext', 17)}</button>`;
+
+  /* Gráficos: una sola serie por indicador, un solo color; el detalle va en la etiqueta y en la vista de tabla */
+  const IND = {
+    ausencias: { tab: 'Ausencias', dim: 'Tipo de ausencia', medida: 'Ausencias', uni: 'ausencias',
+      resumen: t => `<b>${fmt(t)}</b> ausencias registradas en diciembre, por tipo`,
+      datos: [['Enfermedad', 38], ['Licencia por estudio', 14], ['Maternidad o paternidad', 9], ['Trámites personales', 6], ['Examen', 5], ['Sin aviso', 2]] },
+    contrato: { tab: 'Tipo de contrato', dim: 'Tipo de contrato', medida: 'Colaboradores', uni: 'colaboradores',
+      resumen: t => `<b>${fmt(t)}</b> colaboradores activos, por tipo de contrato`,
+      datos: [['Tiempo indeterminado', 1248], ['Plazo fijo', 142], ['Eventual', 71], ['Pasantía', 32], ['Temporada', 16]] },
+    diversidad: { tab: 'Diversidad', dim: 'Género', medida: 'Colaboradores', uni: 'colaboradores',
+      resumen: t => `<b>${fmt(t)}</b> colaboradores activos, por género declarado`,
+      datos: [['Varones', 751], ['Mujeres', 742], ['No binario', 9], ['Prefiere no informar', 7]] },
+    geo: { tab: 'Geodispersión', dim: 'Provincia', medida: 'Colaboradores', uni: 'colaboradores',
+      resumen: t => `<b>${fmt(t)}</b> colaboradores activos, por provincia de trabajo`,
+      datos: [['Buenos Aires', 812], ['Córdoba', 274], ['Santa Fe', 163], ['Mendoza', 121], ['Tucumán', 84], ['Otras provincias', 55]] },
+    promocion: { tab: 'Promoción interna', datos: [] },
+    rotacion: { tab: 'Rotación', dim: 'Mes', medida: 'Rotación', tiempo: true,
+      resumen: () => `<b>1,4 %</b> de rotación en diciembre: 21 bajas sobre 1.509 colaboradores`,
+      datos: [['Jul', 1.4], ['Ago', 1.1], ['Sep', 1.6], ['Oct', 1.2], ['Nov', 0.9], ['Dic', 1.4]] },
+  };
+  let actual = 'ausencias', vista = 'chart';
+  const pct = v => v.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';
+
+  $('#indTabs').innerHTML = Object.entries(IND).map(([k, v]) =>
+    `<button class="chip" role="tab" data-ind="${k}">${v.tab}</button>`).join('');
+
+  function renderInd(animar = true) {
+    const d = IND[actual], body = $('#chartBody');
+    $$('#indTabs .chip').forEach(c => { const on = c.dataset.ind === actual; c.classList.toggle('on', on); c.setAttribute('aria-selected', on); });
+    if (!d.datos.length) {
+      $('#chartSum').innerHTML = '';
+      body.innerHTML = `<div class="empty-chart"><span class="circ">${icon('bars', 26)}</span><strong>No encontramos datos para graficar</strong><span>No hay promociones internas registradas en diciembre de 2026</span></div>`;
+      return;
+    }
+    const total = d.datos.reduce((s, [, v]) => s + v, 0), max = Math.max(...d.datos.map(([, v]) => v));
+    $('#chartSum').innerHTML = d.resumen(total);
+    const val = v => d.tiempo ? pct(v) : fmt(v);
+    const share = v => Math.round(v / total * 100);
+    if (vista === 'table') {
+      body.innerHTML = `<table class="mini-table"><thead><tr><th>${d.dim}</th><th>${d.medida}</th>${d.tiempo ? '' : '<th>% del total</th>'}</tr></thead><tbody>${
+        d.datos.map(([l, v]) => `<tr><td>${l}</td><td>${val(v)}</td>${d.tiempo ? '' : `<td>${share(v)} %</td>`}</tr>`).join('')}</tbody></table>`;
+      return;
+    }
+    if (d.tiempo) {
+      body.innerHTML = `<div class="vbars">${d.datos.map(([l, v]) =>
+        `<div class="vcol" data-tip="<b>${l} 2026</b> · ${val(v)} de rotación"><span class="val">${val(v)}</span><div class="fill" data-size="${v / max * 82}" style="height:0"></div></div>`).join('')}</div>
+        <div class="vlabels">${d.datos.map(([l]) => `<span>${l}</span>`).join('')}</div>`;
+    } else {
+      body.innerHTML = `<div class="hbars">${d.datos.map(([l, v]) =>
+        `<div class="hrow" data-tip="<b>${l}</b> · ${val(v)} ${d.uni} · ${share(v)} % del total"><span class="lbl">${l}</span><div class="track"><div class="fill" data-size="${v / max * 100}" style="width:0"></div></div><span class="val">${val(v)}</span></div>`).join('')}</div>`;
+    }
+    const prop = d.tiempo ? 'height' : 'width';
+    const grow = () => $$('.fill', body).forEach(f => f.style[prop] = f.dataset.size + '%');
+    animar ? requestAnimationFrame(() => requestAnimationFrame(grow)) : grow();
+  }
+  renderInd();
+
+  $('#indTabs').addEventListener('click', e => { const c = e.target.closest('[data-ind]'); if (c) { actual = c.dataset.ind; renderInd(); } });
+  const setVista = v => {
+    vista = v;
+    $('#viewChart').classList.toggle('on', v === 'chart'); $('#viewChart').setAttribute('aria-pressed', v === 'chart');
+    $('#viewTable').classList.toggle('on', v === 'table'); $('#viewTable').setAttribute('aria-pressed', v === 'table');
+    renderInd();
+  };
+  $('#viewChart').addEventListener('click', () => setVista('chart'));
+  $('#viewTable').addEventListener('click', () => setVista('table'));
+  $('#refresh').addEventListener('click', () => { renderInd(); toast('Indicadores actualizados'); });
+  $('#chartBody').addEventListener('mousemove', e => {
+    const el = e.target.closest('[data-tip]');
+    el ? tip(el.dataset.tip, e.clientX, e.clientY) : tipOff();
+  });
+  $('#chartBody').addEventListener('mouseleave', tipOff);
+</script>
+</body>
+</html>

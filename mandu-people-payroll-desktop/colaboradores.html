@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mandü Payroll · Colaboradores · prototipo desktop</title>
+<link rel="stylesheet" href="pp.css">
+</head>
+<body data-modulo="payroll" data-pantalla="colaboradores">
+
+<div class="app" id="app">
+  <aside class="side" id="side"></aside>
+  <div class="main">
+    <header class="bar" id="bar"></header>
+
+    <main class="page">
+      <div class="page-head">
+        <div>
+          <a class="crumb" data-toast="Inicio de Payroll"><span id="crumbIcon"></span>Payroll</a>
+          <div class="title-row">
+            <h1>Colaboradores</h1>
+            <span class="count-pill" id="count" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" id="export"><span id="exportIcon"></span>Exportar a Excel</button>
+          <button class="btn btn-outline" id="btnFilters" aria-expanded="false" aria-controls="drawer"><span id="filtersIcon"></span>Filtros<span class="n" id="filtersN" hidden></span></button>
+        </div>
+      </div>
+
+      <section class="card tbl-card">
+        <div class="tbl-tools">
+          <label class="field-search"><span id="searchIcon"></span>
+            <input id="tq" type="search" placeholder="Buscar por apellido, nombre, legajo o documento" autocomplete="off" aria-label="Buscar en colaboradores">
+          </label>
+          <div class="fchips" id="fchips"></div>
+        </div>
+        <div class="tbl-scroll">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th><button class="th-sort" data-sort="legajo">Legajo</button></th>
+                <th><button class="th-sort" data-sort="apellido">Apellido</button></th>
+                <th><button class="th-sort" data-sort="nombre">Nombre</button></th>
+                <th><button class="th-sort" data-sort="doc">Documento</button></th>
+                <th><button class="th-sort" data-sort="activo">Estado</button></th>
+                <th class="act"><span style="position:absolute;left:-9999px">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="tbl-foot">
+          <label>Filas por página
+            <select id="size" aria-label="Filas por página"><option>25</option><option>50</option><option>100</option></select>
+          </label>
+          <span id="range" class="num"></span>
+          <div class="pager" id="pager"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Panel de filtros -->
+<aside class="drawer" id="drawer" aria-label="Filtrar colaboradores">
+  <div class="drawer-head">
+    <h2>Filtrar</h2>
+    <button class="row-more" id="drawerClose" aria-label="Cerrar filtros"></button>
+  </div>
+  <form class="drawer-body" id="fform">
+    <div class="acc open">
+      <button type="button" class="acc-head">Datos personales</button>
+      <div class="acc-body">
+        <div class="fld"><label for="fApellido">Apellido</label><input id="fApellido" name="apellido" autocomplete="off"></div>
+        <div class="fld"><label for="fNombre">Nombre</label><input id="fNombre" name="nombre" autocomplete="off"></div>
+        <div class="fld-2">
+          <div class="fld"><label for="fDoc">Documento</label><input id="fDoc" name="doc" inputmode="numeric" autocomplete="off"></div>
+          <div class="fld"><label for="fLegajo">Legajo</label><input id="fLegajo" name="legajo" inputmode="numeric" autocomplete="off"></div>
+        </div>
+        <div class="fld"><label for="fJefe">Reporta a (apellido)</label><input id="fJefe" name="jefe" autocomplete="off"></div>
+        <div class="fld"><label>Estado</label>
+          <div class="checks">
+            <label><input type="checkbox" name="activo"> Activo</label>
+            <label><input type="checkbox" name="inactivo"> Inactivo</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="acc">
+      <button type="button" class="acc-head">Fecha de ingreso</button>
+      <div class="acc-body">
+        <div class="fld-2">
+          <div class="fld"><label for="fIngD">Desde</label><input type="date" id="fIngD" name="ingDesde"></div>
+          <div class="fld"><label for="fIngH">Hasta</label><input type="date" id="fIngH" name="ingHasta"></div>
+        </div>
+      </div>
+    </div>
+    <div class="acc">
+      <button type="button" class="acc-head">Fecha de egreso</button>
+      <div class="acc-body">
+        <div class="fld-2">
+          <div class="fld"><label for="fEgrD">Desde</label><input type="date" id="fEgrD" name="egrDesde"></div>
+          <div class="fld"><label for="fEgrH">Hasta</label><input type="date" id="fEgrH" name="egrHasta"></div>
+        </div>
+      </div>
+    </div>
+    <div class="acc">
+      <button type="button" class="acc-head">Organización</button>
+      <div class="acc-body">
+        <div class="fld"><label for="fArea">Área</label><select id="fArea" name="area"><option value="">Todas</option></select></div>
+      </div>
+    </div>
+  </form>
+  <div class="drawer-foot">
+    <button class="btn btn-ghost" id="fClear" type="button">Limpiar</button>
+    <button class="btn btn-primary" id="fApply" type="submit" form="fform" disabled>Aplicar</button>
+  </div>
+</aside>
+
+<div class="pop row-menu" id="rowMenu" role="menu"></div>
+
+<script src="pp.js"></script>
+<script>
+  const { $, $$, icon, toast, norm, fmt } = PP;
+
+  $('#crumbIcon').innerHTML = icon('back', 15);
+  $('#exportIcon').innerHTML = icon('download', 17);
+  $('#filtersIcon').innerHTML = icon('sliders', 17);
+  $('#searchIcon').innerHTML = icon('search', 17);
+  $('#drawerClose').innerHTML = icon('x', 19);
+  $$('.acc-head').forEach(h => h.insertAdjacentHTML('beforeend', icon('down', 17)));
+  $$('.th-sort').forEach(h => h.insertAdjacentHTML('beforeend', icon('sort', 14)));
+
+  /* ---------- Datos ficticios: 1.560 colaboradores generados siempre igual ---------- */
+  const AP = ['Gómez', 'Gonzalez', 'Rodríguez', 'Fernández', 'López', 'Martínez', 'Pérez', 'Sánchez', 'Romero', 'Sosa', 'Álvarez', 'Torres', 'Ruiz', 'Ramírez', 'Flores', 'Acosta', 'Benítez', 'Medina', 'Herrera', 'Aguirre', 'Pereyra', 'Gutiérrez', 'Giménez', 'Molina', 'Silva', 'Castro', 'Rojas', 'Ortiz', 'Núñez', 'Luna', 'Juárez', 'Cabrera', 'Ríos', 'Ferreyra', 'Godoy', 'Morales', 'Domínguez', 'Moreno', 'Peralta', 'Vega', 'Calcagno', 'Navarro', 'Quiroga', 'Varela', 'Soto'];
+  const NO = [
+    ['María', 'Rocío', 'Lucía', 'Camila', 'Paula', 'Sofía', 'Valentina', 'Julieta', 'Florencia', 'Agustina', 'Carolina', 'Daniela', 'Micaela', 'Analía', 'Mariel', 'Alejandra'],
+    ['Juan', 'Tomás', 'Martín', 'Federico', 'Julián', 'Santiago', 'Nicolás', 'Matías', 'Lucas', 'Diego', 'Pablo', 'Gonzalo', 'Ezequiel', 'Ignacio', 'Luis', 'Sebastián'],
+  ];
+  const AREAS = ['Administración', 'Comercial', 'Customer Success', 'Finanzas', 'Operaciones', 'Producto', 'Recursos Humanos', 'Tecnología'];
+  const rng = (a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(1560);
+  const pick = a => a[Math.floor(rng() * a.length)];
+  const pad = n => String(n).padStart(2, '0');
+  const HOY = '2026-12-17';
+  const ROWS = Array.from({ length: 1560 }, (_, i) => {
+    const activo = rng() < .92, nombres = pick(NO), primero = pick(nombres);
+    const y = 2004 + Math.floor(rng() * 23);
+    const ingreso = `${y}-${pad(1 + Math.floor(rng() * 12))}-${pad(1 + Math.floor(rng() * 28))}`;
+    let egreso = '';
+    if (!activo) {
+      egreso = `${Math.min(2026, y + 1 + Math.floor(rng() * 8))}-${pad(1 + Math.floor(rng() * 12))}-${pad(1 + Math.floor(rng() * 28))}`;
+      if (egreso > HOY) egreso = '2026-11-30';
+    }
+    return {
+      legajo: 1000 + i * 7 + Math.floor(rng() * 6),
+      apellido: pick(AP) + (rng() < .18 ? ' ' + pick(AP) : ''),
+      nombre: primero + (rng() < .45 ? ' ' + pick(nombres.filter(n => n !== primero)) : ''),
+      doc: 18000000 + Math.floor(rng() * 27000000),
+      activo, ingreso: ingreso > HOY ? '2026-11-02' : ingreso, egreso, area: pick(AREAS), jefe: pick(AP),
+    };
+  });
+  $('#fArea').insertAdjacentHTML('beforeend', AREAS.map(a => `<option>${a}</option>`).join(''));
+
+  /* ---------- Estado de la vista ---------- */
+  const VACIO = { apellido: '', nombre: '', doc: '', legajo: '', jefe: '', activo: false, inactivo: false, ingDesde: '', ingHasta: '', egrDesde: '', egrHasta: '', area: '' };
+  let F = { ...VACIO }, q = '', sort = { key: 'apellido', dir: 1 }, page = 1, size = 25, view = [];
+  const fecha = s => s.split('-').reverse().join('/');
+  const ETIQUETAS = {
+    apellido: v => `Apellido: ${v}`, nombre: v => `Nombre: ${v}`, doc: v => `Documento: ${v}`, legajo: v => `Legajo: ${v}`,
+    jefe: v => `Reporta a: ${v}`, activo: () => 'Estado: Activo', inactivo: () => 'Estado: Inactivo',
+    ingDesde: v => `Ingreso desde ${fecha(v)}`, ingHasta: v => `Ingreso hasta ${fecha(v)}`,
+    egrDesde: v => `Egreso desde ${fecha(v)}`, egrHasta: v => `Egreso hasta ${fecha(v)}`, area: v => `Área: ${v}`,
+  };
+  const activos = () => Object.keys(F).filter(k => F[k]);
+
+  function filtrar() {
+    const nq = norm(q.trim()), has = (campo, v) => norm(campo).includes(norm(v.trim()));
+    view = ROWS.filter(r => {
+      if (nq && ![r.apellido, r.nombre, r.legajo, r.doc].some(c => norm(c).includes(nq))) return false;
+      if (F.apellido && !has(r.apellido, F.apellido)) return false;
+      if (F.nombre && !has(r.nombre, F.nombre)) return false;
+      if (F.doc && !has(r.doc, F.doc.replace(/\./g, ''))) return false;
+      if (F.legajo && !has(r.legajo, F.legajo)) return false;
+      if (F.jefe && !has(r.jefe, F.jefe)) return false;
+      if (F.activo !== F.inactivo && r.activo !== F.activo) return false;
+      if (F.ingDesde && r.ingreso < F.ingDesde) return false;
+      if (F.ingHasta && r.ingreso > F.ingHasta) return false;
+      if ((F.egrDesde || F.egrHasta) && !r.egreso) return false;
+      if (F.egrDesde && r.egreso < F.egrDesde) return false;
+      if (F.egrHasta && r.egreso > F.egrHasta) return false;
+      if (F.area && r.area !== F.area) return false;
+      return true;
+    });
+    const k = sort.key;
+    view.sort((a, b) => sort.dir * (typeof a[k] === 'string' ? a[k].localeCompare(b[k], 'es') : k === 'activo' ? b[k] - a[k] : a[k] - b[k]) || a.legajo - b.legajo);
+  }
+
+  function render() {
+    const pages = Math.max(1, Math.ceil(view.length / size));
+    page = Math.min(page, pages);
+    const from = (page - 1) * size, slice = view.slice(from, from + size);
+    $('#count').textContent = `${fmt(view.length)} ${view.length === 1 ? 'encontrado' : 'encontrados'}`;
+    $('#rows').innerHTML = slice.length ? slice.map(r => `
+      <tr>
+        <td class="num">${r.legajo}</td>
+        <td><strong>${r.apellido}</strong></td>
+        <td>${r.nombre}</td>
+        <td class="num">${fmt(r.doc)}</td>
+        <td><span class="st${r.activo ? '' : ' off'}"><i></i>${r.activo ? 'Activo' : 'Inactivo'}</span></td>
+        <td class="act"><button class="row-more" data-row="${r.legajo}" aria-label="Acciones de ${r.apellido}, ${r.nombre}" aria-haspopup="menu">${icon('more', 19)}</button></td>
+      </tr>`).join('')
+      : `<tr><td colspan="6"><div class="no-rows"><strong>No encontramos colaboradores con esos filtros</strong>Se puede ampliar la búsqueda o limpiar los filtros aplicados</div></td></tr>`;
+    $('#range').textContent = view.length ? `${fmt(from + 1)}–${fmt(from + slice.length)} de ${fmt(view.length)}` : '0 de 0';
+    $('#pager').innerHTML = [
+      ['first', 1, 'Primera página', ''], ['chev', page - 1, 'Página anterior', 'flip'],
+      ['chev', page + 1, 'Página siguiente', ''], ['first', pages, 'Última página', 'flip'],
+    ].map(([ic, to, label, cls]) => `<button data-page="${to}" aria-label="${label}" title="${label}"${to < 1 || to > pages || to === page ? ' disabled' : ''}>${icon(ic, 17, cls)}</button>`).join('');
+    $$('.th-sort').forEach(h => {
+      const on = h.dataset.sort === sort.key;
+      h.classList.toggle('asc', on && sort.dir === 1);
+      h.classList.toggle('desc', on && sort.dir === -1);
+      h.closest('th').setAttribute('aria-sort', on ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none');
+    });
+    const act = activos();
+    $('#fchips').innerHTML = act.map(k => `<span class="fchip">${ETIQUETAS[k](F[k])}<button data-quitar="${k}" aria-label="Quitar filtro ${ETIQUETAS[k](F[k])}">${icon('x', 13)}</button></span>`).join('')
+      + (act.length || q ? `<button class="link" id="clearAll" style="margin-left:6px">Limpiar filtros</button>` : '');
+    $('#filtersN').hidden = !act.length;
+    $('#filtersN').textContent = act.length;
+  }
+  const refresh = (resetPage = true) => { if (resetPage) page = 1; filtrar(); render(); closeRowMenu(); };
+
+  /* ---------- Tabla: buscar, ordenar, paginar ---------- */
+  $('#tq').addEventListener('input', e => { q = e.target.value; refresh(); });
+  $('.tbl thead').addEventListener('click', e => {
+    const h = e.target.closest('.th-sort');
+    if (!h) return;
+    sort = { key: h.dataset.sort, dir: sort.key === h.dataset.sort ? -sort.dir : 1 };
+    refresh();
+  });
+  $('#pager').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b && !b.disabled) { page = +b.dataset.page; refresh(false); } });
+  $('#size').addEventListener('change', e => { size = +e.target.value; refresh(); });
+  $('#export').addEventListener('click', () => toast(`Exportando ${fmt(view.length)} colaboradores a Excel`));
+
+  /* ---------- Panel de filtros ---------- */
+  const form = $('#fform');
+  const leer = () => Object.fromEntries(Object.keys(VACIO).map(k => [k, form.elements[k].type === 'checkbox' ? form.elements[k].checked : form.elements[k].value.trim()]));
+  const volcar = () => Object.keys(VACIO).forEach(k => form.elements[k].type === 'checkbox' ? form.elements[k].checked = F[k] : form.elements[k].value = F[k]);
+  const pendiente = () => { $('#fApply').disabled = JSON.stringify(leer()) === JSON.stringify(F); };
+  const setDrawer = open => {
+    document.body.classList.toggle('f-open', open);
+    $('#btnFilters').setAttribute('aria-expanded', open);
+    if (open) { volcar(); pendiente(); }
+    closeRowMenu();
+  };
+  $('#btnFilters').addEventListener('click', () => setDrawer(!document.body.classList.contains('f-open')));
+  $('#drawerClose').addEventListener('click', () => setDrawer(false));
+  form.addEventListener('input', pendiente);
+  form.addEventListener('submit', e => { e.preventDefault(); F = leer(); refresh(); pendiente(); toast(`${fmt(view.length)} colaboradores encontrados`); });
+  $('#fClear').addEventListener('click', () => { F = { ...VACIO }; volcar(); refresh(); pendiente(); });
+  $$('.acc-head').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('open')));
+  $('#fchips').addEventListener('click', e => {
+    const b = e.target.closest('[data-quitar]');
+    if (b) { F[b.dataset.quitar] = VACIO[b.dataset.quitar]; volcar(); refresh(); pendiente(); }
+    if (e.target.closest('#clearAll')) { F = { ...VACIO }; q = ''; $('#tq').value = ''; volcar(); refresh(); pendiente(); }
+  });
+
+  /* ---------- Menú de acciones por fila (flotante, para que la tabla no lo recorte) ---------- */
+  const menu = $('#rowMenu');
+  function closeRowMenu() { menu.classList.remove('open'); $$('.row-more.on').forEach(b => b.classList.remove('on')); }
+  $('#rows').addEventListener('click', e => {
+    const b = e.target.closest('.row-more');
+    if (!b) return;
+    e.stopPropagation();
+    const abierto = b.classList.contains('on');
+    closeRowMenu();
+    if (abierto) return;
+    const r = ROWS.find(x => x.legajo === +b.dataset.row), quien = `${r.apellido}, ${r.nombre}`;
+    menu.innerHTML = `
+      <button class="pop-item" role="menuitem" data-toast="Legajo de ${quien}">${icon('user', 18)}<span>Ver legajo</span></button>
+      <button class="pop-item" role="menuitem" data-toast="Editar datos de ${quien}">${icon('edit', 18)}<span>Editar datos</span></button>
+      <button class="pop-item" role="menuitem" data-toast="Liquidaciones de ${quien}">${icon('receipt', 18)}<span>Ver liquidaciones</span></button>`;
+    menu.classList.add('open');
+    b.classList.add('on');
+    const rc = b.getBoundingClientRect(), mh = menu.offsetHeight, mw = menu.offsetWidth;
+    const top = rc.bottom + 6 + mh > innerHeight ? rc.top - mh - 6 : rc.bottom + 6;
+    menu.style.transform = `translate(${Math.round(Math.max(8, rc.right - mw))}px, ${Math.round(top)}px)`;
+  });
+  document.addEventListener('click', closeRowMenu);
+  addEventListener('scroll', closeRowMenu, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape') { closeRowMenu(); setDrawer(false); } });
+
+  refresh();
+</script>
+</body>
+</html>
