@@ -30,7 +30,7 @@
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 24px 56px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 24px 56px; }
 
   .hero {
     position: relative;
@@ -72,14 +72,14 @@
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
     margin-top: 24px;
   }
   .card {
     background: #fff;
     border-radius: 30px;
-    padding: 28px;
+    padding: 24px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, .07);
     display: flex;
     flex-direction: column;
@@ -128,10 +128,12 @@
 
   footer { margin-top: 28px; font-size: 13px; color: #3d5c5c; }
 
+  @media (max-width: 940px) {
+    .grid { grid-template-columns: 1fr; gap: 16px; }
+  }
   @media (max-width: 760px) {
     .wrap { padding: 16px 16px 40px; }
     .hero { padding: 28px 24px 32px; }
-    .grid { grid-template-columns: 1fr; gap: 16px; }
     .card { padding: 22px; }
   }
 </style>
@@ -142,7 +144,7 @@
       <img class="logo" src="manduhub-inicio-desktop/assets/mandu-logo-blanco.svg" alt="Mandü by Visma">
       <span class="pill">Propuestas UX</span>
       <h1>Prototipos de producto</h1>
-      <p>Propuestas de identidad para las versiones desktop de Mandü Hub y Mandü People &amp; Payroll.</p>
+      <p>Propuestas de identidad para Mandü Hub, Mandü People &amp; Payroll y la app mobile de Tu Recibo.</p>
       <img class="deco" src="manduhub-inicio-desktop/assets/mandu-isologo-blanco.svg" alt="" aria-hidden="true">
     </section>
 
@@ -186,9 +188,25 @@
           </a></li>
         </ul>
       </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="circ" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>
+          </span>
+          <h2>Tu Recibo</h2>
+        </div>
+        <p>App mobile para colaboradores: inicio, documentos y firma del recibo de sueldo.</p>
+        <ul class="links">
+          <li><a href="turecibo-app-mobile/index.html">
+            <span><strong>App mobile</strong><small>Prototipo interactivo</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a></li>
+        </ul>
+      </article>
     </section>
 
-    <footer>Prototipos de exploración con datos ficticios. Pensados para pantallas de escritorio.</footer>
+    <footer>Prototipos de exploración con datos ficticios.</footer>
   </main>
 </body>
 </html>
